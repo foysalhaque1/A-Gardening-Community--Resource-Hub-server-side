@@ -1,17 +1,18 @@
 const express = require('express');
 const app = express();
-const port  = process.env.PORT ||  5000;
+const port  = process.env.PORT ||  4000;
 const cors = require('cors');
 require('dotenv').config()
 app.use(cors());
 app.use(express.json());
 
-const { MongoClient, ServerApiVersion } = require('mongodb');
-//Assignment-10-server
-//H5jwT4IJdbgZWvqn
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
+//Assignment-10-update-serverside
+//ADATbXAxVzNTPyhh
 // const uri = "mongodb+srv://Assignment-10-server:H5jwT4IJdbgZWvqn@cluster0.q5p2qpd.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0";
 // console.log(process.env.DB_USER);
 // console.log(process.env.DB_PASS);
+
 const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.q5p2qpd.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
 
 // Create a MongoClient with a MongoClientOptions object to set the Stable API version
@@ -27,6 +28,20 @@ async function run() {
   try {
     // Connect the client to the server	(optional starting in v4.7)
     await client.connect();
+    const gardenersCollection1 =  client.db("Assignment-10-update-serverside").collection("gardeners");
+    app.post('/gardeners',async(req,res)=>{
+      console.log(req.body)
+      console.log(req.body)
+        const docs = req.body;
+       
+        const result = await gardenersCollection1.insertMany(docs);
+        res.send(result)
+    })
+    app.get('/gardeners',async(req,res)=>{
+        const result =await gardenersCollection1.find().toArray();
+        res.send(result)
+    });
+  
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
