@@ -55,28 +55,36 @@ async function run() {
       const result = await tipsCollections.find().toArray();
       res.send(result)
     });
-    app.get('/tips/:id',async(req,res)=>{
+    app.get('/tips/:id', async (req, res) => {
       const id = req.params.id;
-      const query = {_id:new ObjectId(id)};
+      const query = { _id: new ObjectId(id) };
       const result = await tipsCollections.findOne(query);
       res.send(result);
     });
-    app.get('/tips/email/:email',async(req,res)=>{
+    app.get('/tips/email/:email', async (req, res) => {
       const email = req.params.email
-      const query = {email:email}
+      const query = { email: email }
       const result = await tipsCollections.find(query).toArray();
       res.send(result)
     })
-    app.delete('/tips/:id',async(req, res) => {
+    app.delete('/tips/:id', async (req, res) => {
       const id = req.params.id;
-      const query = {_id:new ObjectId(id)};
+      const query = { _id: new ObjectId(id) };
       const result = await tipsCollections.deleteOne(query);
       res.send(result)
     });
     //  tips put
-    // app.put('/tips/email/:email',(req,res)=>{
-    //   const email
-    // })
+    app.put('/tips/:id',async (req, res) => {
+      const id = req.params.id;
+      const filter = { _id: new ObjectId(id) };
+      const doc = req.body;
+      const updatedDoc = {
+        $set: doc
+      };
+      const options = { upsert: true };
+      const result = await tipsCollections.updateOne(filter,updatedDoc,options);
+      res.send(result)
+    })
 
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
