@@ -66,6 +66,11 @@ async function run() {
       const query = { email: email }
       const result = await tipsCollections.find(query).toArray();
       res.send(result)
+    });
+    // get 6 tips
+    app.get('/tips/trending/sixTips',async(req,res)=>{
+      const result = await tipsCollections.find().limit(6).toArray();
+      res.send(result)
     })
     app.delete('/tips/:id', async (req, res) => {
       const id = req.params.id;
@@ -84,7 +89,9 @@ async function run() {
       const options = { upsert: true };
       const result = await tipsCollections.updateOne(filter,updatedDoc,options);
       res.send(result)
-    })
+    });
+   
+    
 
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
