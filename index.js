@@ -71,6 +71,15 @@ async function run() {
     app.get('/tips/trending/sixTips',async(req,res)=>{
       const result = await tipsCollections.find().limit(6).toArray();
       res.send(result)
+    });
+    // get level wise
+    app.get('/tips/selectlevel/:level',async(req,res)=>{
+      const level = req.params.level;
+      const query = {level:level,
+         condition:'Public'
+      };
+      const result = await tipsCollections.find(query).toArray();
+      res.send(result)
     })
     app.delete('/tips/:id', async (req, res) => {
       const id = req.params.id;
