@@ -1,19 +1,17 @@
+require('dotenv').config()
 const express = require('express');
+const cors = require('cors');
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
+
 const app = express();
 const port = process.env.PORT || 4000;
-const cors = require('cors');
-require('dotenv').config()
+
 app.use(cors());
 app.use(express.json());
 
-const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
-//Assignment-10-update-serverside
-//ADATbXAxVzNTPyhh
-// const uri = "mongodb+srv://Assignment-10-server:H5jwT4IJdbgZWvqn@cluster0.q5p2qpd.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0";
-// console.log(process.env.DB_USER);
-// console.log(process.env.DB_PASS);
 
-const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.q5p2qpd.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
+// const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.q5p2qpd.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
+const uri = `mongodb://${process.env.DB_USER}:${process.env.DB_PASS}@ac-1v5kaxq-shard-00-00.q5p2qpd.mongodb.net:27017,ac-1v5kaxq-shard-00-01.q5p2qpd.mongodb.net:27017,ac-1v5kaxq-shard-00-02.q5p2qpd.mongodb.net:27017/?ssl=true&replicaSet=atlas-6gvq7c-shard-0&authSource=admin&retryWrites=true&w=majority&appName=Cluster0`;
 
 // Create a MongoClient with a MongoClientOptions object to set the Stable API version
 const client = new MongoClient(uri, {
@@ -27,12 +25,12 @@ const client = new MongoClient(uri, {
 async function run() {
   try {
     // Connect the client to the server	(optional starting in v4.7)
-    await client.connect();
+    // await client.connect();
     const gardenersCollection1 = client.db("Assignment-10-update-serverside").collection("gardeners");
     const tipsCollections = client.db("Assignment-10-update-serverside").collection("tips-Collections");
+    const likessCollections = client.db("Assignment-10-update-serverside").collection("tips-Collections");
     app.post('/gardeners', async (req, res) => {
-      console.log(req.body)
-      console.log(req.body)
+
       const docs = req.body;
 
       const result = await gardenersCollection1.insertMany(docs);
@@ -45,7 +43,7 @@ async function run() {
     //tips collections 
     // post tips
     app.post('/tips', async (req, res) => {
-      console.log(req.body)
+
       const doc = req.body;
       const result = await tipsCollections.insertOne(doc);
       res.send(result);
@@ -68,15 +66,16 @@ async function run() {
       res.send(result)
     });
     // get 6 tips
-    app.get('/tips/trending/sixTips',async(req,res)=>{
+    app.get('/tips/trending/sixTips', async (req, res) => {
       const result = await tipsCollections.find().limit(6).toArray();
       res.send(result)
     });
     // get level wise
-    app.get('/tips/selectlevel/:level',async(req,res)=>{
+    app.get('/tips/selectlevel/:level', async (req, res) => {
       const level = req.params.level;
-      const query = {level:level,
-         condition:'Public'
+      const query = {
+        level: level,
+        condition: 'Public'
       };
       const result = await tipsCollections.find(query).toArray();
       res.send(result)
@@ -88,7 +87,7 @@ async function run() {
       res.send(result)
     });
     //  tips put
-    app.put('/tips/:id',async (req, res) => {
+    app.put('/tips/:id', async (req, res) => {
       const id = req.params.id;
       const filter = { _id: new ObjectId(id) };
       const doc = req.body;
@@ -96,11 +95,24 @@ async function run() {
         $set: doc
       };
       const options = { upsert: true };
-      const result = await tipsCollections.updateOne(filter,updatedDoc,options);
+      const result = await tipsCollections.updateOne(filter, updatedDoc, options);
       res.send(result)
     });
-   
-    
+    //update like
+    app.patch('/tips/like/:id',async(req,res)=>{
+      const id = req.params.id;
+      const filter = {_id:new ObjectId(id)};
+       const updatedDoc = {
+        $inc: {count:1}
+      };
+      const options = { upsert: true };
+
+      
+      const result = await likessCollections.updateOne(filter,updatedDoc,options);
+      res.send(result)
+    })
+
+
 
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
