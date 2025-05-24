@@ -103,7 +103,7 @@ async function run() {
       const id = req.params.id;
       const filter = {_id:new ObjectId(id)};
        const updatedDoc = {
-        $inc: {count:1}
+        $inc: {like:1}
       };
       const options = { upsert: true };
 
