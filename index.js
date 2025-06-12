@@ -99,16 +99,16 @@ async function run() {
       res.send(result)
     });
     //update like
-    app.patch('/tips/like/:id',async(req,res)=>{
+    app.patch('/tips/like/:id', async (req, res) => {
       const id = req.params.id;
-      const filter = {_id:new ObjectId(id)};
-       const updatedDoc = {
-        $inc: {like:1}
+      const filter = { _id: new ObjectId(id) };
+      const updatedDoc = {
+        $inc: { like: 1 }
       };
       const options = { upsert: true };
 
-      
-      const result = await likessCollections.updateOne(filter,updatedDoc,options);
+
+      const result = await likessCollections.updateOne(filter, updatedDoc, options);
       res.send(result)
     })
 
